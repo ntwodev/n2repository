@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ntwoorepository</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
+
+    <nav class="sticky top-0 z-40 glass border-b border-slate-800/80 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="switchView('dashboard')">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-purple-600 flex items-center justify-center shadow-lg shadow-brand-500/20">
+                <i class="fa-solid fa-vault text-white text-lg"></i>
+            </div>
+            <div>
+                <span class="font-bold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">N2Repository</span>
+                <span class="hidden sm:inline-block ml-2 text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">v1.0</span>
+            </div>
+        </div>
+
+        <div id="nav-auth-section" class="flex items-center space-x-3">
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <section id="view-dashboard" class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Dashboard</h1>
+                    <p class="text-slate-400 text-sm mt-1">Hai! Selamat datang di N2Repository</p>
+                </div>
+                <div class="relative w-full sm:w-72">
+                    <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
+                    <input type="text" id="search-input" oninput="renderProjects()" placeholder="Cari judul atau deskripsi..." 
+                        class="w-full pl-10 pr-4 py-2 bg-slate-900 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 transition">
+                </div>
+            </div>
+
+            <div id="user-projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            </div>
+        </section>
+
+        <section id="view-admin" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/90 border border-slate-800 p-6 rounded-2xl">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-medium mb-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Sesi Admin Aktif
+                    </div>
+                    <h1 class="text-2xl font-bold text-white">Manajemen Repository</h1>
+                    <p class="text-slate-400 text-sm mt-0.5">Kelola semua projek, atur username & password masing-masing projek, dan hubungkan database Google Sheets.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="openProjectFormModal()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-medium text-sm shadow-lg shadow-brand-600/25 transition flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Tambah Repository Baru
+                    </button>
+                    <button onclick="syncFromGoogleSheets(true)" id="btn-admin-sync" class="hidden px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-medium text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-rotate"></i> Sinkronkan
+                    </button>
+                    <button onclick="switchView('dashboard')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-eye"></i> Dashboard
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3">
+                <button type="button" id="tab-btn-repos" onclick="switchAdminTab('repos')"
+                    class="px-4 py-2.5 rounded-xl text-sm font-medium transition flex items-center gap-2 bg-brand-600 text-white shadow-lg shadow-brand-600/20">
+                    <i class="fa-solid fa-folder-tree"></i> Daftar Repository
+                </button>
+                <button type="button" id="tab-btn-gsheet" onclick="switchAdminTab('gsheet')"
+                    class="px-4 py-2.5 rounded-xl text-sm font-medium transition flex items-center gap-2 bg-slate-900 text-slate-400 hover:text-white border border-slate-800 hover:border-slate-700">
+                    <i class="fa-solid fa-table text-emerald-400"></i>
+                    <span>Koneksi Database</span>
+                    <span id="tab-gsheet-dot" class="w-2 h-2 rounded-full bg-slate-600" title="Status Koneksi"></span>
+                </button>
+            </div>
+
+            <div id="admin-tab-repos" class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+                    <h3 class="font-semibold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-folder-tree text-brand-400"></i> Daftar Repository
+                    </h3>
+                    <span id="admin-project-count" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">0 Projek</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-slate-400 text-xs uppercase bg-slate-950/50">
+                                <th class="py-3.5 px-6 font-semibold">Nama Project</th>
+                                <th class="py-3.5 px-6 font-semibold">Kunci Login</th>
+                                <th class="py-3.5 px-6 font-semibold">Isi</th>
+                                <th class="py-3.5 px-6 font-semibold">Tanggal</th>
+                                <th class="py-3.5 px-6 font-semibold text-right">Menu</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-projects-tbody" class="divide-y divide-slate-800/70 text-sm">
+                            <!-- Diisi oleh JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="admin-tab-gsheet" class="hidden space-y-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
+                                <i class="fa-solid fa-table text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-white">Koneksi Database Google Sheets & Google Drive</h3>
+                                <p class="text-xs text-slate-400">Simpan seluruh data repository di Google Sheets dan file upload (maks. 20 MB) otomatis ke Google Drive.</p>
+                            </div>
+                        </div>
+                        <span id="gsheet-status-badge" class="self-start sm:self-center text-xs px-3 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+                            Belum Terhubung
+                        </span>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+                        <label for="gsheet-url-input" class="block text-xs font-semibold text-slate-300">
+                            URL Google Apps Script
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input type="url" id="gsheet-url-input" placeholder="https://script.google.com/macros/s/.../exec"
+                                class="flex-1 px-3.5 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs font-mono text-white focus:outline-none focus:border-emerald-500">
+                            <button type="button" onclick="saveGSheetConfig()" id="btn-save-gsheet" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition flex items-center justify-center gap-2 shrink-0 shadow-lg shadow-emerald-600/20">
+                                <i class="fa-solid fa-plug"></i> Hubungkan
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <p class="text-[11px] text-slate-500">NB: Untuk akses otomatis di semua perangkat/pengunjung, tempel juga URL Web App ke variabel <code class="text-emerald-400">DEFAULT_GAS_URL</code> di dalam file <code>script.js</code>.</p>
+                            <button type="button" onclick="disconnectGSheet()" id="btn-disconnect-gsheet" class="hidden text-xs text-rose-400 hover:text-rose-300 transition font-medium">
+                                <i class="fa-solid fa-link-slash mr-1"></i> Putuskan Koneksi
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2.5 text-xs text-slate-300">
+                        <h4 class="font-semibold text-emerald-400 flex items-center gap-2">
+                            <i class="fa-solid fa-list-ol"></i> Cara Menghubungkan ke Google Sheets:
+                        </h4>
+                        <ol class="list-decimal list-inside space-y-1.5 text-slate-300 leading-relaxed">
+                            <li>Buat spreadsheet baru di <strong>Google Sheets</strong> (<a href="https://sheets.new" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">sheets.new</a>).</li>
+                            <li>Klik menu <strong>Extensions (Ekstensi)</strong> &rarr; <strong>Apps Script</strong>.</li>
+                            <li>Hapus semua isi file <code>Code.gs</code>, lalu klik tombol <strong>Salin Kode Apps Script</strong> di bawah dan tempelkan ke editor, kemudian simpan (<code>Ctrl+S</code>).</li>
+                            <li>Klik <strong>Deploy</strong> &rarr; <strong>New deployment</strong> &rarr; klik ikon gir &rarr; pilih <strong>Web app</strong>.</li>
+                            <li>Atur <em>Execute as</em>: <strong>Me</strong>, dan <em>Who has access</em>: <strong>Anyone (Siapa saja)</strong>, lalu klik <strong>Deploy</strong> dan berikan izin akses (Authorize access).</li>
+                            <li>Salin <strong>Web app URL</strong> (akhiran <code>/exec</code>), tempelkan pada kolom di atas, lalu klik <strong>Simpan & Hubungkan</strong>.</li>
+                        </ol>
+                    </div>
+
+                    <div class="rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+                        <div class="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-slate-200 flex items-center gap-2">
+                                <i class="fa-solid fa-code text-emerald-400"></i> Setup (Code.gs)
+                            </span>
+                            <button type="button" onclick="copyAppsScriptCode()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i> Salin
+                            </button>
+                        </div>
+                        <pre id="apps-script-code" class="p-4 text-[11px] font-mono text-emerald-200/90 overflow-x-auto max-h-72 leading-relaxed"></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-slate-900 py-6 text-center text-xs text-slate-500">
+        <p id="footer-secret-trigger" onclick="handleSecretFooterClick()" class="inline-block select-none cursor-default">by N2Dev &bull; Version 2026</p>
+    </footer>
+
+    <div id="modal-admin-login" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative animate-fade-in">
+            <button onclick="closeModal('modal-admin-login')" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            
+            <div class="w-12 h-12 rounded-2xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400 mb-4">
+                <i class="fa-solid fa-user-shield text-xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white">Login Administrator</h3>
+            <p class="text-xs text-slate-400 mt-1">Masuk ke panel admin untuk menambah, mengedit, atau menghapus projek.</p>
+
+            <form onsubmit="handleAdminLogin(event)" class="mt-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Username</label>
+                    <input type="text" id="admin-user-input" required placeholder="..." autocomplete="off"
+                        class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-brand-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
+                    <input type="password" id="admin-pass-input" required placeholder="..." autocomplete="new-password"
+                        class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-brand-500">
+                </div>
+                <div class="pt-2">
+                    <button type="submit" class="w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-500 text-white font-medium text-sm rounded-xl shadow-lg shadow-brand-600/25 transition">
+                        Login ke Panel Admin
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-project-form" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl relative my-8 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400">
+                        <i class="fa-solid fa-folder-plus text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 id="form-modal-title" class="text-lg font-bold text-white">Repository Project Baru</h3>
+                        <p class="text-xs text-slate-400">Atur konten projek dan kredensial opsional untuk membukanya.</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-project-form')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="project-form" onsubmit="handleSaveProject(event)" class="space-y-5">
+                <input type="hidden" id="proj-id">
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Judul <span class="text-rose-500">*</span></label>
+                        <input type="text" id="proj-title" required placeholder="Contoh: Source Code Sistem Kasir v2.0"
+                            class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-brand-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Deskripsi <span class="text-rose-500">*</span></label>
+                        <textarea id="proj-desc" rows="2" required placeholder="Jelaskan secara singkat mengenai isi projek ini..."
+                            class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-brand-500"></textarea>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl bg-emerald-950/20 border border-emerald-500/30 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="proj-use-auth" checked onchange="toggleProjectAuthFields()"
+                                class="w-4 h-4 rounded border-slate-700 bg-slate-950 text-emerald-500 focus:ring-emerald-500">
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-key"></i> Gunakan Kunci Login (Opsional)
+                            </span>
+                        </label>
+                        <button type="button" id="btn-default-creds" onclick="fillDefaultUserCreds()" class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 transition">
+                            Default (user / user 123)
+                        </button>
+                    </div>
+                    <p id="proj-auth-helper" class="text-xs text-slate-400">User harus memasukkan username & password di bawah ini saat ingin mengakses detail repository.</p>
+                    
+                    <div id="proj-auth-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Username Akses <span class="text-rose-500">*</span></label>
+                            <input type="text" id="proj-user" required placeholder="Contoh: user" value="user"
+                                class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-emerald-300 font-mono focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Password Akses <span class="text-rose-500">*</span></label>
+                            <input type="text" id="proj-pass" required placeholder="Contoh: user 123" value="user 123"
+                                class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-emerald-300 font-mono focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-5 pt-2 border-t border-slate-800">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Isi Repository</h4>
+
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-medium text-slate-300">
+                                <i class="fa-solid fa-code text-brand-400 mr-1.5"></i> Source Code
+                            </label>
+                            <button type="button" onclick="addTextSnippetInput()" class="text-[11px] px-2.5 py-1 rounded-lg bg-brand-500/15 hover:bg-brand-500/25 text-brand-300 border border-brand-500/30 transition flex items-center gap-1">
+                                <i class="fa-solid fa-plus"></i> Tambah
+                            </button>
+                        </div>
+                        <div id="proj-texts-container" class="space-y-3">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-medium text-slate-300">
+                                <i class="fa-solid fa-link text-sky-400 mr-1.5"></i> Tautan
+                            </label>
+                            <button type="button" onclick="addLinkInput()" class="text-[11px] px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 transition flex items-center gap-1">
+                                <i class="fa-solid fa-plus"></i> Tambah
+                            </button>
+                        </div>
+                        <div id="proj-links-container" class="space-y-2.5">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5 flex items-center justify-between">
+                            <span><i class="fa-solid fa-file-arrow-up text-amber-400 mr-1.5"></i> Upload File (Maksimal 20 MB)</span>
+                            <span class="text-[11px] text-slate-500">Opsional</span>
+                        </label>
+                        
+                        <div class="border-2 border-dashed border-slate-800 hover:border-brand-500/60 rounded-xl p-4 text-center transition bg-slate-950/60">
+                            <input type="file" id="proj-file" onchange="validateFileSize(this)" class="hidden">
+                            <label for="proj-file" class="cursor-pointer flex flex-col items-center justify-center space-y-2">
+                                <div class="w-10 h-10 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400">
+                                    <i class="fa-solid fa-cloud-arrow-up text-lg"></i>
+                                </div>
+                                <div class="text-xs text-slate-300">
+                                    <span class="font-semibold text-brand-400">Klik untuk memilih file</span> (.zip, .rar, .pdf, .apk, dll)
+                                </div>
+                                <p id="file-selected-info" class="text-[11px] text-slate-500">Batas ukuran maksimal: 20 MB</p>
+                            </label>
+                        </div>
+
+                        <div id="existing-file-badge" class="hidden mt-2 p-2.5 rounded-lg bg-slate-800/80 border border-slate-700 flex items-center justify-between text-xs">
+                            <div class="flex items-center gap-2 truncate">
+                                <i class="fa-solid fa-paperclip text-amber-400"></i>
+                                <span id="existing-file-name" class="text-slate-200 truncate font-medium">file.zip</span>
+                            </div>
+                            <button type="button" onclick="markRemoveExistingFile()" class="text-rose-400 hover:text-rose-300 ml-3 shrink-0">
+                                <i class="fa-solid fa-trash-can mr-1"></i> Hapus File
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+                    <button type="button" onclick="closeModal('modal-project-form')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition">
+                        Batal
+                    </button>
+                    <button type="submit" id="btn-save-project" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-medium shadow-lg shadow-brand-600/25 transition flex items-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Simpan & Upload Repository
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-user-auth" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+            <button onclick="closeModal('modal-user-auth')" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-4">
+                <i class="fa-solid fa-lock-open text-xl"></i>
+            </div>
+            
+            <span class="text-[11px] uppercase tracking-wider font-semibold text-emerald-400">Akses Terkunci</span>
+            <h3 id="unlock-proj-title" class="text-lg font-bold text-white mt-0.5 truncate">Nama Projek</h3>
+            <p class="text-xs text-slate-400 mt-1">Silahkan login untuk mengakses Repository ini.</p>
+
+            <form onsubmit="handleVerifyProjectAccess(event)" class="mt-5 space-y-4">
+                <input type="hidden" id="unlock-proj-id">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Username</label>
+                    <input type="text" id="unlock-user-input" required placeholder="Masukkan username..."
+                        class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white font-mono focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
+                    <input type="password" id="unlock-pass-input" required placeholder="Masukkan password..."
+                        class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-white font-mono focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="pt-2">
+                    <button type="submit" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm rounded-xl shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-key"></i> Buka Kunci
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-project-detail" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl relative my-8 max-h-[92vh] overflow-y-auto">
+            <button onclick="closeModal('modal-project-detail')" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="flex items-center gap-2 text-xs text-emerald-400 font-medium mb-2">
+                <i class="fa-solid fa-circle-check"></i> <span id="detail-access-badge">Akses Terverifikasi</span> &bull; <span id="detail-date" class="text-slate-400"></span>
+            </div>
+
+            <h2 id="detail-title" class="text-2xl font-bold text-white pr-10">Judul Projek</h2>
+            <p id="detail-desc" class="text-sm text-slate-300 mt-2 leading-relaxed">Deskripsi</p>
+
+            <div class="mt-6 space-y-6 border-t border-slate-800 pt-6">
+                
+                <!-- Bagian File Unduhan -->
+                <div id="detail-file-section" class="hidden">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-2">
+                        <i class="fa-solid fa-file-zipper text-amber-400"></i> File
+                    </h4>
+                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
+                                <i class="fa-solid fa-file-arrow-down text-xl"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p id="detail-file-name" class="text-sm font-semibold text-white truncate">nama_file.zip</p>
+                                <p id="detail-file-meta" class="text-xs text-slate-400 mt-0.5">Ukuran: 2.4 MB &bull; Siap diunduh</p>
+                            </div>
+                        </div>
+                        <button id="btn-download-file" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition flex items-center justify-center gap-2 shrink-0 shadow-lg shadow-amber-500/20">
+                            <i class="fa-solid fa-download"></i> Unduh File
+                        </button>
+                    </div>
+                </div>
+
+                <div id="detail-link-section" class="hidden">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-2">
+                        <i class="fa-solid fa-globe text-sky-400"></i> Tautan
+                    </h4>
+                    <div id="detail-links-list" class="space-y-2.5">
+                    </div>
+                </div>
+
+                <div id="detail-text-section" class="hidden">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-2">
+                        <i class="fa-solid fa-terminal text-brand-400"></i> Source Code
+                    </h4>
+                    <div id="detail-texts-list" class="space-y-4">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-storage-info" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl relative my-8 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('modal-storage-info')" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+                    <i class="fa-solid fa-server text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-white">Di Mana File Upload Tersimpan?</h3>
+                    <p class="text-xs text-slate-400">Penjelasan teknis & Inspector Database langsung untuk aplikasi Anda.</p>
+                </div>
+            </div>
+
+            <div class="space-y-5 text-sm text-slate-300 leading-relaxed">
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                    <h4 class="font-semibold text-amber-400 flex items-center gap-2">
+                        <i class="fa-solid fa-hard-drive"></i> 1. Lokasi Penyimpanan Saat Ini (IndexedDB / Google Drive)
+                    </h4>
+                    <p class="text-xs text-slate-300">
+                        Dalam mode lokal, file disimpan di <strong>IndexedDB Browser</strong> (<code>ProjectVaultDB</code>). Jika Anda menghubungkan <strong>Google Sheets</strong>, seluruh data projek tersimpan di Google Sheets dan file (hingga 20 MB) otomatis diunggah ke folder <strong>Google Drive</strong> <code>N2Repository_Files</code>.
+                    </p>
+                </div>
+
+                <div class="border border-slate-800 rounded-xl overflow-hidden">
+                    <div class="bg-slate-950 px-4 py-2.5 border-b border-slate-800 flex items-center justify-between">
+                        <span class="text-xs font-semibold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-magnifying-glass-chart text-brand-400"></i> Live Inspector: File Tersimpan Saat Ini
+                        </span>
+                        <span id="storage-total-badge" class="text-[11px] px-2 py-0.5 rounded bg-brand-500/20 text-brand-300 font-mono">Total: 0 MB</span>
+                    </div>
+                    <div class="overflow-x-auto max-h-48">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-900/90 text-slate-400 border-b border-slate-800">
+                                <tr>
+                                    <th class="py-2 px-3">ID Key</th>
+                                    <th class="py-2 px-3">Projek</th>
+                                    <th class="py-2 px-3">Nama File Tersimpan</th>
+                                    <th class="py-2 px-3">Ukuran</th>
+                                    <th class="py-2 px-3 text-right">Path Virtual</th>
+                                </tr>
+                            </thead>
+                            <tbody id="storage-inspector-tbody" class="divide-y divide-slate-800/60 font-mono text-[11px]">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+:root {
+    --neu-bg: #111215;
+    --neu-surface: #141519;
+    --neu-surface-hover: #181a1f;
+    --neu-shadow-dark: #050507;
+    --neu-shadow-light: #202229;
+    --neu-border: rgba(255, 255, 255, 0.035);
+    --neu-text: #e2e8f0;
+    --neu-muted: #8b94a5;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--neu-bg) !important;
+    color: var(--neu-text) !important;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--neu-bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #1f222a;
+    border-radius: 999px;
+    box-shadow: inset 2px 2px 4px var(--neu-shadow-dark),
+                inset -2px -2px 4px var(--neu-shadow-light);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #2b2f3a;
+}
+
+nav.glass {
+    background: rgba(17, 18, 21, 0.92) !important;
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--neu-border) !important;
+    box-shadow: 0 8px 20px var(--neu-shadow-dark);
+}
+
+footer {
+    background-color: var(--neu-bg) !important;
+    border-top: 1px solid var(--neu-border) !important;
+}
+
+#user-projects-grid > div,
+#view-admin > div.rounded-2xl,
+#admin-tab-repos,
+#admin-tab-gsheet > div,
+div[id^="modal-"] > div {
+    background: var(--neu-surface) !important;
+    border: 1px solid var(--neu-border) !important;
+    box-shadow: 9px 9px 18px var(--neu-shadow-dark),
+                -7px -7px 16px var(--neu-shadow-light) !important;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+#user-projects-grid > div:hover {
+    background: var(--neu-surface-hover) !important;
+    transform: translateY(-3px);
+    box-shadow: 12px 12px 24px var(--neu-shadow-dark),
+                -8px -8px 18px var(--neu-shadow-light) !important;
+}
+
+div[id^="modal-"] {
+    background: rgba(5, 5, 7, 0.82) !important;
+    backdrop-filter: blur(8px);
+}
+
+input[type="text"],
+input[type="password"],
+input[type="url"],
+textarea {
+    background: var(--neu-bg) !important;
+    border: 1px solid rgba(255, 255, 255, 0.03) !important;
+    box-shadow: inset 5px 5px 10px var(--neu-shadow-dark),
+                inset -4px -4px 10px var(--neu-shadow-light) !important;
+    color: #f1f5f9 !important;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="url"]:focus,
+textarea:focus {
+    border-color: rgba(99, 102, 241, 0.45) !important;
+    box-shadow: inset 6px 6px 12px var(--neu-shadow-dark),
+                inset -4px -4px 10px var(--neu-shadow-light),
+                0 0 0 2px rgba(99, 102, 241, 0.15) !important;
+}
+
+pre,
+.bg-slate-950,
+.bg-slate-950\/70,
+.bg-slate-950\/60,
+.bg-slate-950\/50 {
+    background-color: var(--neu-bg) !important;
+    border-color: var(--neu-border) !important;
+    box-shadow: inset 5px 5px 12px var(--neu-shadow-dark),
+                inset -4px -4px 10px var(--neu-shadow-light);
+}
+
+.border-dashed {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.border-dashed:hover {
+    border-color: rgba(99, 102, 241, 0.5) !important;
+}
+
+button,
+#detail-links-list a.px-3\.5 {
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+button.bg-slate-800,
+button.bg-slate-900,
+button.bg-slate-800\/80 {
+    background: var(--neu-surface) !important;
+    border: 1px solid var(--neu-border) !important;
+    box-shadow: 5px 5px 10px var(--neu-shadow-dark),
+                -4px -4px 10px var(--neu-shadow-light) !important;
+}
+
+button.bg-slate-800:hover,
+button.bg-slate-900:hover,
+button.bg-slate-800\/80:hover {
+    background: var(--neu-surface-hover) !important;
+}
+
+button.bg-slate-800:active,
+button.bg-slate-900:active,
+button.bg-slate-800\/80:active {
+    box-shadow: inset 4px 4px 8px var(--neu-shadow-dark),
+                inset -3px -3px 8px var(--neu-shadow-light) !important;
+    transform: scale(0.98);
+}
+
+button.bg-brand-600 {
+    background: linear-gradient(145deg, #5b5ef0, #4338ca) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 5px 5px 12px var(--neu-shadow-dark),
+                -4px -4px 10px var(--neu-shadow-light),
+                0 0 14px rgba(99, 102, 241, 0.22) !important;
+}
+
+button.bg-brand-600:active {
+    box-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.55),
+                inset -3px -3px 8px rgba(255, 255, 255, 0.08) !important;
+    transform: scale(0.98);
+}
+
+button.bg-emerald-600 {
+    background: linear-gradient(145deg, #10b981, #047857) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 5px 5px 12px var(--neu-shadow-dark),
+                -4px -4px 10px var(--neu-shadow-light),
+                0 0 14px rgba(16, 185, 129, 0.2) !important;
+}
+
+button.bg-emerald-600:active {
+    box-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.55),
+                inset -3px -3px 8px rgba(255, 255, 255, 0.08) !important;
+    transform: scale(0.98);
+}
+
+button.bg-amber-500 {
+    background: linear-gradient(145deg, #fbbf24, #d97706) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 5px 5px 12px var(--neu-shadow-dark),
+                -4px -4px 10px var(--neu-shadow-light) !important;
+}
+
+button.bg-amber-500:active {
+    box-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.45) !important;
+    transform: scale(0.98);
+}
+
+.border-slate-800,
+.border-slate-800\/80,
+.border-slate-800\/70,
+.divide-slate-800\/70 > :not([hidden]) ~ :not([hidden]) {
+    border-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+#user-projects-grid span.bg-slate-800 {
+    background: var(--neu-bg) !important;
+    box-shadow: inset 2px 2px 5px var(--neu-shadow-dark),
+                inset -2px -2px 5px var(--neu-shadow-light);
+    border: 1px solid var(--neu-border);
+}
+
+#admin-projects-tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.02) !important;
+}
+
+#toast-container > div {
+    background: var(--neu-surface) !important;
+    box-shadow: 8px 8px 16px var(--neu-shadow-dark),
+                -5px -5px 12px var(--neu-shadow-light) !important;
+}
